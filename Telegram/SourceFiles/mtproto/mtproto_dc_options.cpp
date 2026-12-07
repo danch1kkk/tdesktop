@@ -30,22 +30,22 @@ struct BuiltInDc {
 
 // Твой основной массив (DC 2)
 const BuiltInDc kBuiltInDcs[] = {
-	{ 2, "77.239.125.176", 2398 }
+    { 2, "77.239.125.176", 2398 }
 };
 
 // Заглушка, чтобы компилятор не ругался на нулевой размер
 const BuiltInDc kBuiltInDcsTest[] = {
-	{ 1, "127.0.0.1", 1 }
+    { 1, "127.0.0.1", 1 }
 };
 
 // Заглушка для IPv6
 const BuiltInDc kBuiltInDcsIPv6[] = {
-	{ 1, "::1", 1 }
+    { 1, "::1", 1 }
 };
 
 // Заглушка для MediaOnly
 const BuiltInDc kBuiltInDcsMediaOnly[] = {
-	{ 1, "127.0.0.1", 1 }
+    { 1, "127.0.0.1", 1 }
 };
 
 
