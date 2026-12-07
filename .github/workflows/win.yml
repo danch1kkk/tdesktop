@@ -103,7 +103,8 @@ jobs:
       - name: Libraries.
         run: |
           set CARGO_INCREMENTAL=0
-          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent skip-breakpad
+          cd %TBUILD%\%REPO_NAME%\Telegram\build\prepare
+          python prepare.py win silent --skip Libraries/breakpad
 
       - name: Free up some disk space.
         shell: bash
