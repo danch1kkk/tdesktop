@@ -10,21 +10,16 @@ jobs:
   windows:
     name: Windows x64 Release
     runs-on: windows-latest
-
     strategy:
       matrix:
         arch: [x64]
-        generator: [""]
-
     env:
       UPLOAD_ARTIFACT: "true"
       ONLY_CACHE: "false"
       PREPARE_PATH: "Telegram/build/prepare/prepare.py"
-
     defaults:
       run:
         shell: cmd
-
     steps:
       - name: Clean up preinstalled software.
         shell: pwsh
@@ -62,17 +57,14 @@ jobs:
           DOCPATH=$TBUILD/$REPO_NAME/docs/building-win.md
           SDK="$(grep "SDK version" $DOCPATH | sed -r 's/.*\*\*(.*)\*\* SDK version.*/\1/')"
           echo "SDK=$SDK" >> $GITHUB_ENV
-
           sed -i '/CMAKE_${lang}_FLAGS_DEBUG_INIT/s/${_Zi}//' "$PROGRAMFILES"/CMake/share/cmake*/Modules/Platform/Windows-MSVC.cmake
-
           echo "$(sha256sum $TBUILD/$REPO_NAME/$PREPARE_PATH | awk '{ print $1 }')" >> CACHE_KEY.txt
           echo "$SDK" >> CACHE_KEY.txt
           echo "CACHE_KEY=$(sha256sum CACHE_KEY.txt | awk '{ print $1 }')" >> $GITHUB_ENV
-
           git config --global user.email "you@example.com"
           git config --global user.name "Sample"
 
-      - uses: Eden-CI/msvc-dev-cmd@master
+      - uses: ilammy/msvc-dev-cmd@v1
         name: Native Tools Command Prompt.
         with:
           arch: ${{ matrix.arch }}
@@ -103,7 +95,7 @@ jobs:
       - name: Libraries.
         run: |
           set CARGO_INCREMENTAL=0
-          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat release silent
+          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent
 
       - name: Free up some disk space.
         shell: bash
@@ -112,7 +104,6 @@ jobs:
       - name: Yougram Desktop build.
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram
-
           call configure.bat ^
           x64 ^
           -D TDESKTOP_API_ID=611335 ^
@@ -120,7 +111,6 @@ jobs:
           -D CMAKE_CONFIGURATION_TYPES=Release ^
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
-
           cmake --build ..\out --config Release --parallel
 
       - name: Move artifact.
@@ -128,6 +118,7 @@ jobs:
           set OUT=%TBUILD%\%REPO_NAME%\out\Release
           mkdir artifact
           copy %OUT%\*.exe artifact\
+
       - uses: actions/upload-artifact@v4
         name: Upload artifact.
         with:
