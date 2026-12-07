@@ -64,6 +64,7 @@ jobs:
           echo "SDK=$SDK" >> $GITHUB_ENV
 
           sed -i '/CMAKE_${lang}_FLAGS_DEBUG_INIT/s/${_Zi}//' "$PROGRAMFILES"/CMake/share/cmake*/Modules/Platform/Windows-MSVC.cmake
+          sed -i '/breakpad/d' "$TBUILD/$REPO_NAME/$PREPARE_PATH"
 
           echo "$(sha256sum $TBUILD/$REPO_NAME/$PREPARE_PATH | awk '{ print $1 }')" >> CACHE_KEY.txt
           echo "$SDK" >> CACHE_KEY.txt
@@ -103,8 +104,7 @@ jobs:
       - name: Libraries.
         run: |
           set CARGO_INCREMENTAL=0
-          cd %TBUILD%\%REPO_NAME%\Telegram\build\prepare
-          python prepare.py win silent --skip Libraries/breakpad
+          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent
 
       - name: Free up some disk space.
         shell: bash
