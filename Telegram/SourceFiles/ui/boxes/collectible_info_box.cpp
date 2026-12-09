@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_keys.h"
 #include "lottie/lottie_icon.h"
 #include "settings/settings_common.h"
+#include "ui/controls/ton_common.h"
 #include "ui/layers/generic_box.h"
 #include "ui/text/format_values.h"
 #include "ui/text/text_utilities.h"
@@ -51,6 +52,18 @@ namespace {
 }
 
 [[nodiscard]] TextWithEntities FormatPrice(const CollectibleInfo &info) {
+	const auto isNanoAmount = (info.currency == u"GRAM"_q)
+		|| (info.currency == u"TON"_q);
+	const auto currencyPrice = info.currency.isEmpty()
+		? QString()
+		: isNanoAmount
+		? Ui::FormatTonAmount(info.amount, Ui::TonFormatFlag::Simple).full
+			+ ' ' + info.currency
+		: Ui::FillAmountAndCurrency(info.amount, info.currency);
+	if (info.cryptoCurrency.isEmpty()
+		|| (!currencyPrice.isEmpty() && !info.cryptoAmount)) {
+		return tr::bold(currencyPrice);
+	}
 	auto minor = Info::ChannelEarn::MinorPart(info.cryptoAmount);
 	if (minor.size() == 1 && minor.at(0) == '.') {
 		minor += '0';
@@ -61,14 +74,13 @@ namespace {
 		).append(
 			Info::ChannelEarn::MajorPart(info.cryptoAmount)
 		).append(minor)
-		: TextWithEntities{ ('{'
-			+ info.cryptoCurrency + ':' + QString::number(info.cryptoAmount)
-			+ '}') };
-	const auto fiat = Ui::FillAmountAndCurrency(info.amount, info.currency);
-	return Ui::Text::Wrapped(
-		price,
-		EntityType::Bold
-	).append(u" ("_q + fiat + ')');
+		: TextWithEntities{ QString::number(info.cryptoAmount)
+			+ ' ' + info.cryptoCurrency };
+	auto result = Ui::Text::Wrapped(price, EntityType::Bold);
+	if (!currencyPrice.isEmpty()) {
+		result.append(u" ("_q + currencyPrice + ')');
+	}
+	return result;
 }
 
 [[nodiscard]] object_ptr<Ui::RpWidget> MakeOwnerCell(
