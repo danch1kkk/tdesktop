@@ -49,14 +49,6 @@ const BuiltInDc kBuiltInDcsMediaOnly[] = {
 };
 
 
-const BuiltInDc kBuiltInDcsTest[] = {
-
-};
-
-const BuiltInDc kBuiltInDcsIPv6Test[] = {
-
-};
-
 const char *kTestPublicRSAKeys[] = { "\
 -----BEGIN RSA PUBLIC KEY-----\n\
 MIIBCgKCAQEAyMEdY1aR+sCR3ZSJrtztKTKqigvO/vBfqACJLZtS7QMgCGXJ6XIR\n\
@@ -182,7 +174,7 @@ void DcOptions::constructFromBuiltIn() {
 	}
 
 	const auto listv6 = isTestMode()
-		? gsl::make_span(kBuiltInDcsIPv6Test)
+		? gsl::span<const BuiltInDc>()
 		: gsl::make_span(kBuiltInDcsIPv6).subspan(0);
 	for (const auto &entry : listv6) {
 		const auto flags = Flag::f_static | Flag::f_ipv6;

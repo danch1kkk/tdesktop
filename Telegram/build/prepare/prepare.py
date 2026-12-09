@@ -1784,8 +1784,9 @@ win:
 
     cmake --build . --config Debug
     cmake --install . --config Debug
-    cmake --build .
-    cmake --install .
+release:
+    cmake --build . --config Release
+    cmake --install . --config Release
 """)
 
 stage('tg_owt', """
